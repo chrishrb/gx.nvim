@@ -48,6 +48,10 @@ describe("url_parser_does_work", function()
       "https://crontab.guru/#0_3_*_*_*",
       handler.handle("n", "https://crontab.guru/#0_3_*_*_*")
     )
+    assert.equals(
+      "https://en.wikipedia.org/wiki/Castle_(shogi)",
+      handler.handle("n", "https://en.wikipedia.org/wiki/Castle_(shogi)")
+    )
   end)
 
   it("urls in python", function()
