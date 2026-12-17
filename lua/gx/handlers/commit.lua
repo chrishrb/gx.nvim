@@ -10,9 +10,14 @@ local M = {
 
 -- navigate to github url for commit
 function M.handle(mode, line, handler_options)
-  local pattern = "(%x%x%x%x%x%x%x+)"
+  local pattern = "%f[%w_](%x%x%x%x%x%x%x+)%f[^%w_]"
   local commit_hash = helper.find(line, mode, pattern)
   if not commit_hash or #commit_hash > 40 then
+    return
+  end
+
+  -- ignore hex tokens inside URL fragments (e.g. #note_6544233)
+  if line:match("#%S*" .. commit_hash) then
     return
   end
 
@@ -34,6 +39,8 @@ function M.handle(mode, line, handler_options)
   -- Check if the URL is from BitBucket, then use "/commits/" instead of "/commit/"
   if git_url:match("bitbucket%.") then
     return git_url .. "/commits/" .. commit_hash
+  elseif git_url:match("://[^/]*gitlab") then
+    return git_url .. "/-/commit/" .. commit_hash
   else
     return git_url .. "/commit/" .. commit_hash
   end
